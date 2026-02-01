@@ -1,5 +1,6 @@
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import List
 
@@ -9,6 +10,9 @@ from torch import nn
 from torch.utils.data import DataLoader, Dataset
 from sklearn.metrics import accuracy_score, f1_score, roc_auc_score
 from sklearn.model_selection import train_test_split
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from utils import set_seed
 
 
 def load_instances(instances_path: Path) -> List[dict]:
@@ -172,8 +176,7 @@ def main():
     parser.add_argument("--freeze_emb", action="store_true", help="Freeze embedding weights during training.")
     args = parser.parse_args()
 
-    torch.manual_seed(args.seed)
-    np.random.seed(args.seed)
+    set_seed(args.seed)
 
     processed_dir = args.processed_dir
     instances_path = processed_dir / args.instances_file

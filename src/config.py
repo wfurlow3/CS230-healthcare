@@ -1,3 +1,5 @@
+# Random seed for reproducibility across Python, NumPy, and PyTorch.
+# Used by set_seed() in utils.py to ensure deterministic training results.
 SEED = 13
 # Default window used for sequence building (e.g., embeddings/MLM).
 WINDOW_HOURS = 24

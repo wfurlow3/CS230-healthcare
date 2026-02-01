@@ -104,9 +104,35 @@ class EHRDataset(Dataset):
         }
 
 
-def make_dataloaders(seq_path: str, vocab: Dict[str, int], train_ids: Set[str], val_ids: Set[str], batch_size: int = BATCH_SIZE, max_len: int = MAX_LEN):
-    train_dataset = EHRDataset(seq_path, vocab, allowed_encounters=train_ids, max_len=max_len)
-    val_dataset = EHRDataset(seq_path, vocab, allowed_encounters=val_ids, max_len=max_len) if val_ids else None
-    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
+def make_dataloaders(
+    seq_path: str,
+    vocab: Dict[str, int],
+    train_ids: Set[str],
+    val_ids: Set[str],
+    batch_size: int = BATCH_SIZE,
+    max_len: int = MAX_LEN,
+    seed: int = SEED,
+):
+    """Create train and validation DataLoaders with reproducible shuffling.
+
+    Args:
+        seq_path: Path to the sequences JSONL file.
+        vocab: Token to index mapping dictionary.
+        train_ids: Set of encounter IDs for training.
+        val_ids: Set of encounter IDs for validation.
+        batch_size: Batch size for DataLoaders.
+        max_len: Maximum sequence length.
+        seed: Random seed for reproducible DataLoader shuffling.
+
+    Returns:
+        Tuple of (train_loader, val_loader). val_loader may be None if val_ids is empty.
+    """
+    train_dataset = EHRDataset(seq_path, vocab, allowed_encounters=train_ids, max_len=max_len, seed=seed)
+    val_dataset = EHRDataset(seq_path, vocab, allowed_encounters=val_ids, max_len=max_len, seed=seed) if val_ids else None
+
+    generator = torch.Generator()
+    generator.manual_seed(seed)
+
+    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, generator=generator)
     val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False) if val_dataset else None
     return train_loader, val_loader
