@@ -28,6 +28,7 @@ from .config import (
 )
 from .dataset import EHRDataset, make_dataloaders, split_encounters
 from .model import make_mlm_model
+from .utils import set_seed
 from .vocab import load_vocab
 
 
@@ -170,9 +171,7 @@ def print_label_distribution(label_counter: Counter, idx_to_token: Dict[int, str
 
 
 def run_experiment(config: Dict, seed: int = SEED) -> Dict:
-    random.seed(seed)
-    np.random.seed(seed)
-    torch.manual_seed(seed)
+    set_seed(seed)
 
     base_dir = Path(os.getcwd())
     processed_dir = base_dir / "data" / "processed"

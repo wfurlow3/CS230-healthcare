@@ -1,4 +1,18 @@
 SEED = 13
+"""Global random seed for reproducibility.
+
+This seed is used throughout the codebase to ensure reproducible results:
+- Python's random module
+- NumPy's random number generator
+- PyTorch CPU and CUDA random number generators
+- cuDNN deterministic settings
+- DataLoader shuffling
+
+To reproduce training results, use the same SEED value and call set_seed(SEED)
+from src.utils before any random operations. Note that setting cuDNN to
+deterministic mode may reduce GPU training performance by 10-20%.
+"""
+
 # Default window used for sequence building (e.g., embeddings/MLM).
 WINDOW_HOURS = 24
 BIN_SIZE_HOURS = 6
